@@ -1,0 +1,120 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 720" font-family="-apple-system, Segoe UI, Roboto, sans-serif">
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L8,3 L0,6 Z" fill="#5b8cff"/>
+    </marker>
+    <style>
+      .bg{fill:#0b1020}
+      .layer{fill:#0f1530;stroke:#1e2747;stroke-width:1.5;rx:14}
+      .box{fill:#141b3d;stroke:#2a3566;stroke-width:1;rx:9}
+      .title{fill:#e6ebff;font-weight:700}
+      .ltitle{fill:#8b96c0;font-weight:700;font-size:12px;letter-spacing:1px}
+      .btitle{fill:#e6ebff;font-weight:600;font-size:13px}
+      .sub{fill:#8b96c0;font-size:11px}
+      .mono{font-family:ui-monospace,SF Mono,monospace}
+      .accent{fill:#5b8cff}
+      .flow{stroke:#5b8cff;stroke-width:2;fill:none}
+    </style>
+  </defs>
+
+  <rect class="bg" x="0" y="0" width="1040" height="720"/>
+
+  <!-- Title -->
+  <text x="32" y="44" class="title" font-size="24">Fleet<tspan class="accent">Mind</tspan> <tspan class="sub" font-size="14" fill="#8b96c0">— EV Battery Asset Performance &amp; RUL Intelligence · architecture</tspan></text>
+
+  <!-- ROW 1: DATA -->
+  <rect class="layer" x="32" y="70" width="730" height="96" rx="14"/>
+  <text x="48" y="92" class="ltitle">DATA LAYER · observed_series contract</text>
+  <rect class="box" x="48" y="104" width="340" height="50" rx="9"/>
+  <text x="64" y="124" class="btitle">Synthetic-but-physical fleet</text>
+  <text x="64" y="142" class="sub">10 EV assets · telematics + BMS capacity · CRC32-seeded</text>
+  <rect class="box" x="404" y="104" width="340" height="50" rx="9"/>
+  <text x="420" y="124" class="btitle">NASA battery aging dataset</text>
+  <text x="420" y="142" class="sub mono">B0005/06/07/18 · real cells, validation</text>
+
+  <!-- ROW 2: DEGRADATION ENGINE -->
+  <rect class="layer" x="32" y="196" width="730" height="120" rx="14"/>
+  <text x="48" y="218" class="ltitle">DEGRADATION ENGINE  (NumPy)</text>
+  <rect class="box" x="48" y="230" width="168" height="72" rx="9"/>
+  <text x="62" y="250" class="btitle">Estimator</text>
+  <text x="62" y="268" class="sub mono">loss = a·√EFC</text>
+  <text x="62" y="284" class="sub mono">      + c·EFC</text>
+  <text x="62" y="299" class="sub">2-mechanism LSQ fit</text>
+  <rect class="box" x="228" y="230" width="168" height="72" rx="9"/>
+  <text x="242" y="250" class="btitle">Fleet-pooled fit</text>
+  <text x="242" y="268" class="sub">separates cycle vs</text>
+  <text x="242" y="284" class="sub">calendar ageing</text>
+  <text x="242" y="299" class="sub mono">b_cyc · b_cal</text>
+  <rect class="box" x="408" y="230" width="168" height="72" rx="9"/>
+  <text x="422" y="250" class="btitle">RUL projection</text>
+  <text x="422" y="268" class="sub">bisection to the</text>
+  <text x="422" y="284" class="sub">80% end-of-life knee</text>
+  <text x="422" y="299" class="sub">days / cycles</text>
+  <rect class="box" x="588" y="230" width="160" height="72" rx="9"/>
+  <text x="602" y="250" class="btitle">Physics prior</text>
+  <text x="602" y="268" class="sub">Arrhenius temp ·</text>
+  <text x="602" y="284" class="sub">DoD · C-rate stress</text>
+  <text x="602" y="299" class="sub">NMC / LFP coeffs</text>
+
+  <!-- ROW 3: AGENTS -->
+  <rect class="layer" x="32" y="346" width="730" height="92" rx="14"/>
+  <text x="48" y="368" class="ltitle">AGENT LAYER · Claude (opus-4-8 / haiku-4-5) + deterministic fallback</text>
+  <rect class="box" x="48" y="380" width="340" height="46" rx="9"/>
+  <text x="64" y="402" class="btitle">Asset-health briefing agent</text>
+  <text x="64" y="419" class="sub">exec brief + physics-based maintenance recs</text>
+  <rect class="box" x="404" y="380" width="340" height="46" rx="9"/>
+  <text x="420" y="402" class="btitle">Predictive-maintenance scheduler</text>
+  <text x="420" y="419" class="sub">downtime-aware work-order queue + ops plan</text>
+
+  <!-- ROW 4: API -->
+  <rect class="layer" x="32" y="468" width="730" height="74" rx="14"/>
+  <text x="48" y="490" class="ltitle">API · FastAPI</text>
+  <text x="48" y="516" class="sub mono" font-size="12.5">/health  ·  /fleet  ·  /asset/{id}  ·  /maintenance  ·  /model</text>
+  <text x="48" y="533" class="sub mono" font-size="12.5">/eval  ·  /validation  ·  /validation/cells</text>
+
+  <!-- ROW 5: DASHBOARD -->
+  <rect class="layer" x="32" y="572" width="730" height="116" rx="14"/>
+  <text x="48" y="594" class="ltitle">DASHBOARD · Next.js war-room</text>
+  <rect class="box" x="48" y="606" width="168" height="66" rx="9"/>
+  <text x="62" y="628" class="btitle">Fleet board</text>
+  <text x="62" y="646" class="sub">worst-first,</text>
+  <text x="62" y="661" class="sub">color-coded SoH</text>
+  <rect class="box" x="228" y="606" width="168" height="66" rx="9"/>
+  <text x="242" y="628" class="btitle">Asset detail</text>
+  <text x="242" y="646" class="sub">SoH/RUL chart +</text>
+  <text x="242" y="661" class="sub">fade attribution</text>
+  <rect class="box" x="408" y="606" width="168" height="66" rx="9"/>
+  <text x="422" y="628" class="btitle">Maint. queue</text>
+  <text x="422" y="646" class="sub">brief + service</text>
+  <text x="422" y="661" class="sub">schedule</text>
+  <rect class="box" x="588" y="606" width="160" height="66" rx="9"/>
+  <text x="602" y="628" class="btitle">Validation</text>
+  <text x="602" y="646" class="sub">real NASA-cell</text>
+  <text x="602" y="661" class="sub">accuracy view</text>
+
+  <!-- Flow arrows down the spine -->
+  <path class="flow" d="M397,166 L397,196" marker-end="url(#arrow)"/>
+  <path class="flow" d="M397,316 L397,346" marker-end="url(#arrow)"/>
+  <path class="flow" d="M397,438 L397,468" marker-end="url(#arrow)"/>
+  <path class="flow" d="M397,542 L397,572" marker-end="url(#arrow)"/>
+
+  <!-- EVAL / VALIDATION side panel -->
+  <rect class="layer" x="790" y="196" width="218" height="242" rx="14" stroke="#ff5d52" stroke-opacity="0.5"/>
+  <text x="806" y="218" class="ltitle" fill="#ff8b84">EVAL &amp; VALIDATION</text>
+  <rect class="box" x="806" y="230" width="186" height="58" rx="9"/>
+  <text x="820" y="251" class="btitle">Synthetic harness</text>
+  <text x="820" y="268" class="sub">SoH MAE 0.08pp</text>
+  <text x="820" y="282" class="sub">RUL MAPE 2.5%</text>
+  <rect class="box" x="806" y="298" width="186" height="48" rx="9"/>
+  <text x="820" y="318" class="btitle">Coefficient recovery</text>
+  <text x="820" y="335" class="sub">cycle/cal &lt; 2.7% err</text>
+  <rect class="box" x="806" y="356" width="186" height="70" rx="9"/>
+  <text x="820" y="376" class="btitle">NASA real-data</text>
+  <text x="820" y="393" class="sub">model RMSE ≤ 2.0%</text>
+  <text x="820" y="408" class="sub">SoH forecast 3.4pp</text>
+  <text x="820" y="423" class="sub">RUL ~21 cycles</text>
+
+  <!-- arrow engine -> eval -->
+  <path class="flow" d="M763,256 L790,260" marker-end="url(#arrow)" stroke="#ff5d52" stroke-opacity="0.7"/>
+  <text x="767" y="250" class="sub" fill="#ff8b84" font-size="10">validate</text>
+</svg>

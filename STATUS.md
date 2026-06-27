@@ -89,8 +89,21 @@ SoH MAE 0.08pp / RUL MAPE 2.5% preserved), real NASA `c` activates for the knee.
   3.4pp**, **RUL median ~21 cycles**). Endpoints `/api/validation`,
   `/api/validation/cells`; script `scripts/run_validation.py`.
 
+### W4 UI + deliverables ✅
+
+- **Validation view in the dashboard** — Fleet/Validation toggle in the top bar;
+  the Validation view shows real-data proof: stat cards (cells, model-fit RMSE,
+  knee-onset SoH MAE, RUL error), a NASA multi-cell capacity-fade chart with the
+  80% knee line, and a per-cell forecast table (true vs predicted end-of-life
+  cycle). Verified in-browser.
+- **Architecture diagram** — `docs/architecture.svg` + `docs/ARCHITECTURE.md`.
+- **Demo script / storyboard** — `docs/DEMO.md` (shot-by-shot, tied to judging
+  criteria).
+
 ## Next
 
-- Surface the NASA validation in the UI (a "validated on real data" panel/chart).
-- Architecture diagram, pitch deck, demo video.
-- Optional: richer telematics, second-life routing, carbon-per-route tracking.
+- Pitch deck (deferred by request).
+- Demo video recording (script ready in `docs/DEMO.md`).
+- Optional features: richer telematics, second-life routing, carbon-per-route
+  tracking.
+- Push to GitHub when ready (all commits currently local-only).
