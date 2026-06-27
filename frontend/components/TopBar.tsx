@@ -1,11 +1,17 @@
 import type { FleetResponse, MaintenanceResponse } from "@/lib/api";
 
+export type View = "fleet" | "validation";
+
 export default function TopBar({
   fleet,
   maintenance,
+  view,
+  onViewChange,
 }: {
   fleet: FleetResponse | null;
   maintenance: MaintenanceResponse | null;
+  view: View;
+  onViewChange: (v: View) => void;
 }) {
   const m = fleet?.meta;
   const kpis = [
@@ -27,6 +33,20 @@ export default function TopBar({
           Fleet<span className="dot">Mind</span>
         </h1>
         <span className="sub">EV Battery Asset Performance &amp; RUL Intelligence</span>
+        <div className="view-toggle">
+          <button
+            className={view === "fleet" ? "active" : ""}
+            onClick={() => onViewChange("fleet")}
+          >
+            Fleet
+          </button>
+          <button
+            className={view === "validation" ? "active" : ""}
+            onClick={() => onViewChange("validation")}
+          >
+            Validation
+          </button>
+        </div>
       </div>
       <div className="kpis">
         {kpis.map((k) => (

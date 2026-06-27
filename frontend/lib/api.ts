@@ -103,3 +103,65 @@ export function fetchAsset(id: string, brief = false): Promise<AssetDetail> {
 export function fetchMaintenance(): Promise<MaintenanceResponse> {
   return getJSON<MaintenanceResponse>("/maintenance?plan=true");
 }
+
+// ---- Real-data validation (NASA battery aging dataset) ----
+
+export interface ValidationCellForecast {
+  fit_window_cycles: number;
+  cutoff_soh_pct: number;
+  true_eol_cycle: number;
+  rul_true_cycles: number;
+  rul_pred_cycles: number;
+  rul_abs_err_cycles: number;
+}
+
+export interface ValidationResponse {
+  source: string;
+  cells: number;
+  model_adequacy: {
+    mean_rmse_pct: number;
+    max_rmse_pct: number;
+    per_cell: {
+      cell: string;
+      a_sqrt: number;
+      c_linear: number;
+      in_sample_rmse_pct: number;
+    }[];
+  };
+  knee_onset_forecast: {
+    fit_window: string;
+    soh_mae_pct_mean: number;
+    soh_mae_pct_max: number;
+    rul_median_abs_err_cycles: number;
+    rul_mean_abs_err_cycles: number;
+    per_cell: {
+      cell: string;
+      held_out_cycles: number;
+      soh_mae_pct: number;
+      rul: ValidationCellForecast | null;
+    }[];
+  };
+}
+
+export interface NasaCell {
+  id: string;
+  label: string;
+  ambient_c: number;
+  cycles: number;
+  soh_start: number;
+  soh_end: number;
+  true_eol_cycle: number | null;
+  series: { day: number; efc: number; capacity_ah: number; soh_observed: number }[];
+}
+
+export interface ValidationCellsResponse {
+  cells: NasaCell[];
+}
+
+export function fetchValidation(): Promise<ValidationResponse> {
+  return getJSON<ValidationResponse>("/validation");
+}
+
+export function fetchValidationCells(): Promise<ValidationCellsResponse> {
+  return getJSON<ValidationCellsResponse>("/validation/cells");
+}

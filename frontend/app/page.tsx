@@ -9,10 +9,11 @@ import {
   type FleetResponse,
   type MaintenanceResponse,
 } from "@/lib/api";
-import TopBar from "@/components/TopBar";
+import TopBar, { type View } from "@/components/TopBar";
 import FleetBoard from "@/components/FleetBoard";
 import AssetDetailView from "@/components/AssetDetail";
 import MaintenancePanel from "@/components/MaintenancePanel";
+import ValidationView from "@/components/ValidationView";
 
 export default function Page() {
   const [fleet, setFleet] = useState<FleetResponse | null>(null);
@@ -20,6 +21,7 @@ export default function Page() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [detail, setDetail] = useState<AssetDetail | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [view, setView] = useState<View>("fleet");
 
   // Initial load: fleet + maintenance queue, then select the worst asset.
   useEffect(() => {
@@ -55,9 +57,20 @@ export default function Page() {
     );
   }
 
+  if (view === "validation") {
+    return (
+      <div className="shell">
+        <TopBar fleet={fleet} maintenance={maintenance} view={view} onViewChange={setView} />
+        <div className="single-col">
+          <ValidationView />
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="shell">
-      <TopBar fleet={fleet} maintenance={maintenance} />
+      <TopBar fleet={fleet} maintenance={maintenance} view={view} onViewChange={setView} />
       <div className="cols">
         {fleet ? (
           <FleetBoard
