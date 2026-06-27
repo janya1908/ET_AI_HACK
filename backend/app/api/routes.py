@@ -1,10 +1,12 @@
 """API routes."""
 from fastapi import APIRouter, HTTPException
 
+from ..agents.maintenance import generate_plan
 from ..config import get_settings
 from ..eval.harness import run_all
 from ..models.schema import AssetDetail, AssetSummary, FleetResponse
-from ..soh import service
+from ..ops.schedule import build_schedule
+from ..soh import pooled, service
 
 router = APIRouter()
 
@@ -40,8 +42,26 @@ def get_asset(asset_id: str, brief: bool = False) -> AssetDetail:
     return AssetDetail(**detail)
 
 
+@router.get("/maintenance")
+def maintenance(
+    bays: int = 1, parts_lead_days: int = 30, plan: bool = False
+) -> dict:
+    """Predictive-maintenance service queue: RUL-driven, downtime-aware work
+    orders worst-first. Pass plan=true for an LLM-written ops narrative."""
+    schedule = build_schedule(max_concurrent=bays, parts_lead_days=parts_lead_days)
+    schedule["plan"] = generate_plan(schedule) if plan else ""
+    return schedule
+
+
+@router.get("/model")
+def model() -> dict:
+    """Fleet-pooled degradation coefficients (data-derived cycle vs calendar
+    fade rates per chemistry)."""
+    return {"pooled": pooled.get_pooled_model()}
+
+
 @router.get("/eval")
 def evaluation() -> dict:
-    """Degradation-prediction accuracy: SoH MAE/RMSE + RUL error via temporal
-    holdout against the ground-truth trajectories."""
+    """Degradation-prediction accuracy: SoH MAE/RMSE, RUL error, and pooled
+    coefficient recovery vs the ground-truth trajectories."""
     return run_all()

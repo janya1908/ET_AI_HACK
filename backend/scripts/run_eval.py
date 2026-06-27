@@ -15,6 +15,7 @@ def main() -> None:
     results = run_all()
     soh = results["soh_prediction"]
     rul = results["rul_prediction"]
+    cr = results["coefficient_recovery"]
     print("=" * 60)
     print("FLEETMIND — Degradation-Prediction Evaluation")
     print("=" * 60)
@@ -27,6 +28,16 @@ def main() -> None:
     print(f"  median abs error: {rul['rul_median_abs_err_days']} days")
     print(f"  mean abs error  : {rul['rul_mean_abs_err_days']} days")
     print(f"  median APE      : {rul['rul_mape_pct']}%")
+    print(f"\nFleet-pooled coefficient recovery (cycle vs calendar separation):")
+    print(f"  max  rel error  : {cr['max_rel_err_pct']}%")
+    print(f"  mean rel error  : {cr['mean_rel_err_pct']}%")
+    for chem, e in cr["per_chemistry"].items():
+        print(
+            f"  {chem}: b_cyc {e['b_cyc']['fitted']:.5f} vs {e['b_cyc']['truth']:.5f} "
+            f"({e['b_cyc']['rel_err_pct']}%) | "
+            f"b_cal {e['b_cal']['fitted']:.5f} vs {e['b_cal']['truth']:.5f} "
+            f"({e['b_cal']['rel_err_pct']}%)"
+        )
     print("\nraw:")
     print(json.dumps(results, indent=2))
 

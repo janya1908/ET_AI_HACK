@@ -39,12 +39,34 @@ Built & verified (backend, headless + TestClient):
 All endpoints pass via FastAPI `TestClient`; `demo.py` and `run_eval.py` run
 headless with no API key.
 
+## W2 — Model depth ✅ complete & verified
+
+- **Fleet-pooled fit** (`app/soh/pooled.py`) — pools observations across assets of
+  a chemistry and regresses `1-SoH = b_cyc·stress·√EFC + b_cal·stress·√days` with
+  per-asset stress factors from telematics. Differing duty cycles break the
+  single-asset collinearity, making `b_cyc`/`b_cal` separately identifiable. The
+  per-asset capacity-loss split shown in the API is now **data-derived** from these
+  coefficients (not the ground-truth physics).
+- **Coefficient-recovery eval** (`app/eval/harness.py`) — validates the pooled fit
+  against the generating coefficients: **max 2.7%, mean 1.4% relative error**
+  (NMC b_cyc 0.3% / b_cal 1.6%; LFP b_cyc 0.9% / b_cal 2.7%).
+- **Predictive-maintenance scheduler** (`app/ops/schedule.py`) — RUL-driven,
+  downtime-aware work-order queue: parallel service bays + parts lead time,
+  worst-first sequencing, `overdue` flag when a swap can't complete before the EoL
+  knee. Tunable via `?bays=&parts_lead_days=`. Current fleet: 6 scheduled, 5
+  overdue, queue clears day 48 (1 bay / 30-day lead) → day 30 (2 bays / 21-day lead).
+- **Maintenance agent** (`app/agents/maintenance.py`) — Claude ops narrative over
+  the queue with deterministic fallback.
+- **New endpoints** — `/api/maintenance`, `/api/model`; eval now includes
+  `coefficient_recovery`. New script `scripts/run_maintenance.py`.
+- **Real-data seam** — data layer isolated behind `fleet.py`'s `observed_series` /
+  `current_state` contract; NASA / Severson adapters are a drop-in (documented, not
+  yet wired — synthetic data is already physically grounded).
+
 ## Next
 
-- **W2** — fleet-pooled fit to separate cycle vs calendar coefficients; richer
-  duty-cycle telematics; predictive-maintenance scheduling agent; optional swap-in
-  of real NASA / Severson cycling data.
 - **W3** — Next.js fleet war-room dashboard (design in Stitch, mirror CellSentry):
-  health board + per-asset SoH/RUL trajectory chart + brief panel.
+  health board + per-asset SoH/RUL trajectory chart + maintenance queue + brief panel.
 - **W4** — expand eval (early-warning lead time, per-chemistry breakdown),
-  architecture diagram, pitch deck, demo video.
+  architecture diagram, pitch deck, demo video. Optionally wire a real cycling
+  dataset through the data adapter.

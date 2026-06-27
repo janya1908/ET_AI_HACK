@@ -20,7 +20,7 @@ import math
 from ..config import get_settings
 from ..data import fleet
 from ..soh import degradation as deg
-from ..soh import estimator, rul
+from ..soh import estimator, pooled, rul
 
 _MAX_HORIZON_DAYS = 3650
 
@@ -107,8 +107,36 @@ def evaluate_rul(cutoff: float = 0.6) -> dict:
     }
 
 
+def evaluate_coefficient_recovery() -> dict:
+    """Validate the fleet-pooled fit: do the recovered cycle/calendar
+    coefficients match the ground-truth generating coefficients?"""
+    model = pooled.get_pooled_model()
+    per_chem: dict[str, dict] = {}
+    rel_errs: list[float] = []
+    for chem, fit in model.items():
+        truth = deg.CHEMISTRY[chem]
+        entry: dict[str, dict] = {}
+        for key in ("b_cyc", "b_cal"):
+            rel = abs(fit[key] - truth[key]) / truth[key]
+            rel_errs.append(rel)
+            entry[key] = {
+                "fitted": round(fit[key], 6),
+                "truth": round(truth[key], 6),
+                "rel_err_pct": round(rel * 100, 2),
+            }
+        entry["n_assets"] = fit["n_assets"]
+        entry["n_points"] = fit["n_points"]
+        per_chem[chem] = entry
+    return {
+        "max_rel_err_pct": round(max(rel_errs) * 100, 2) if rel_errs else None,
+        "mean_rel_err_pct": round(sum(rel_errs) / len(rel_errs) * 100, 2) if rel_errs else None,
+        "per_chemistry": per_chem,
+    }
+
+
 def run_all() -> dict:
     return {
         "soh_prediction": evaluate_soh(),
         "rul_prediction": evaluate_rul(),
+        "coefficient_recovery": evaluate_coefficient_recovery(),
     }

@@ -8,7 +8,7 @@ from __future__ import annotations
 from ..agents.health_brief import generate_brief, recommendations
 from ..data import fleet
 from . import degradation as deg
-from . import estimator, rul
+from . import estimator, pooled, rul
 
 
 def _summary_ctx(spec: dict) -> dict:
@@ -82,7 +82,9 @@ def build_detail(asset_id: str, generate_llm_brief: bool = False) -> dict | None
     summary = _summary_from_ctx(c)
     fit, state, pred = c["fit"], c["state"], c["pred"]
 
-    breakdown = deg.fade_breakdown(spec, state["efc_total"], state["day"])
+    # Data-derived cycle/calendar split from the fleet-pooled fit (not the
+    # ground-truth physics) — what a real deployment would actually report.
+    breakdown = pooled.fitted_attribution(spec, state["efc_total"], state["day"])
     history = [
         {
             "day": p["day"],
@@ -110,7 +112,10 @@ def build_detail(asset_id: str, generate_llm_brief: bool = False) -> dict | None
     return {
         "summary": summary,
         "fit": {"a": fit.a, "n": fit.n, "rmse": round(fit.rmse, 5)},
-        "fade_breakdown": {k: round(v, 5) for k, v in breakdown.items()},
+        "fade_breakdown": {
+            k: (round(v, 5) if isinstance(v, (int, float)) else v)
+            for k, v in breakdown.items()
+        },
         "history": history,
         "projection": projection,
         "recommendations": recs,
