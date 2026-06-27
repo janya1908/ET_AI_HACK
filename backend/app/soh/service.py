@@ -111,7 +111,7 @@ def build_detail(asset_id: str, generate_llm_brief: bool = False) -> dict | None
 
     return {
         "summary": summary,
-        "fit": {"a": fit.a, "n": fit.n, "rmse": round(fit.rmse, 5)},
+        "fit": {"a": fit.a, "c": fit.c, "n": fit.n, "rmse": round(fit.rmse, 5)},
         "fade_breakdown": {
             k: (round(v, 5) if isinstance(v, (int, float)) else v)
             for k, v in breakdown.items()

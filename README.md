@@ -29,21 +29,41 @@ predictions, and prioritised **predictive-maintenance** actions for an EV fleet.
 - **Agents** — Claude writes an executive asset-health brief and a maintenance ops
   plan; the engine derives physics-based recommendations (deterministic fallback so
   the whole API runs with **zero external dependencies / no API key**).
+- **Real-data validation** — the *same* model/estimator validated on the public
+  **NASA battery aging dataset** (real cells B0005/6/7/18), proving the approach
+  holds on real degradation, not just synthetic data.
 - **Evaluation harness** — honest temporal-holdout accuracy against ground-truth
   degradation trajectories (see numbers below).
 
-## Headline metrics (`python scripts/run_eval.py`, reproducible)
+## Degradation model
+
+Capacity loss is fit as a two-mechanism curve:
+
+```
+1 - SoH = a·√EFC + c·EFC          (early-life SEI √-fade + late-life linear wear-out)
+```
+
+It generalises cleanly: on the clean synthetic fleet the linear term collapses to
+`c ≈ 0` (pure √, as generated); on the real NASA cells `c` activates to capture the
+late-life "knee" that a pure-√ model under-predicts.
+
+## Headline metrics (reproducible)
+
+**Synthetic fleet** (`python scripts/run_eval.py`, temporal holdout):
 
 | Metric | Value |
 | --- | --- |
-| SoH prediction MAE (temporal holdout, 60% cutoff) | **0.089 percentage points** |
-| SoH prediction RMSE | ~0.10 pp |
-| RUL median absolute error (time-to-80%-knee) | **~17 days** |
-| RUL median absolute percentage error | **~2.5%** |
+| SoH prediction MAE / RMSE | **0.08 / 0.10 pp** |
+| RUL median absolute percentage error | **2.5%** |
 | Pooled cycle/calendar coefficient recovery error | **max 2.7%, mean 1.4%** |
 
-The in-sample fit RMSE (~0.6%) equals the simulated BMS measurement-noise floor —
-i.e. the model explains all of the signal and none of the noise.
+**Real NASA cells** (`python scripts/run_validation.py`):
+
+| Metric | Value |
+| --- | --- |
+| Model adequacy — full-trajectory in-sample RMSE | **mean 1.8% / max 2.0% SoH** |
+| Knee-onset SoH forecast MAE | **3.4 pp** |
+| Knee-onset RUL forecast error (cycles-to-80%) | **median ~21 cycles** |
 
 ## Architecture
 
@@ -51,20 +71,20 @@ i.e. the model explains all of the signal and none of the noise.
 backend/  FastAPI
   app/
     soh/        degradation model · estimator · pooled fleet fit · RUL projection · service layer
-    data/       synthetic-but-physical EV fleet (deterministic, CRC32-seeded noise)
+    data/       synthetic-but-physical EV fleet + NASA real-cell adapter (nasa_capacity.csv)
     ops/        predictive-maintenance scheduler (downtime-aware work-order queue)
     agents/     Claude asset-health + maintenance agents (+ deterministic fallback)
-    eval/       temporal-holdout harness (SoH · RUL · coefficient recovery)
-    api/        /health · /fleet · /asset/{id} · /maintenance · /model · /eval
-  scripts/      demo.py · run_eval.py · run_maintenance.py
-frontend/  Next.js dashboard (W3)
+    eval/       synthetic harness (SoH · RUL · coeff recovery) + NASA real-data validation
+    api/        /health · /fleet · /asset/{id} · /maintenance · /model · /eval · /validation
+  scripts/      demo.py · run_eval.py · run_maintenance.py · run_validation.py
+frontend/  Next.js war-room dashboard (W3)
 ```
 
-The fleet data is **synthetic but physical**: trajectories come from the same
-degradation model, parameterised to match real NMC/LFP fade rates. The data layer
-is isolated behind `app/data/fleet.py`'s `observed_series` / `current_state`
-contract, so swapping in real cycling datasets (NASA battery aging, MIT–Stanford
-"Severson") is a drop-in adapter.
+The operational fleet is **synthetic but physical** (trajectories from the same
+degradation model, parameterised to real NMC/LFP fade rates). The data layer is
+isolated behind an `observed_series` contract, so real datasets drop in as
+adapters — `app/data/nasa.py` does exactly this for the NASA battery aging
+dataset, feeding the identical estimator/RUL pipeline for external validation.
 
 ## Run it
 
@@ -73,8 +93,10 @@ cd backend
 python3 -m venv .venv && ./.venv/bin/pip install -r requirements.txt
 
 # headless proofs
-./.venv/bin/python scripts/demo.py        # fleet health board + worst-asset drill-down
-./.venv/bin/python scripts/run_eval.py    # degradation-prediction accuracy
+./.venv/bin/python scripts/demo.py            # fleet health board + worst-asset drill-down
+./.venv/bin/python scripts/run_eval.py        # synthetic degradation-prediction accuracy
+./.venv/bin/python scripts/run_maintenance.py # predictive-maintenance service queue
+./.venv/bin/python scripts/run_validation.py  # real-data validation on NASA cells
 
 # API
 ./.venv/bin/uvicorn app.main:app --reload --port 8000
@@ -83,12 +105,21 @@ python3 -m venv .venv && ./.venv/bin/pip install -r requirements.txt
 #   GET /api/asset/{id}?brief=true   include the LLM health brief
 #   GET /api/maintenance      predictive-maintenance work-order queue (?bays=&parts_lead_days=&plan=)
 #   GET /api/model            fleet-pooled cycle/calendar coefficients
-#   GET /api/eval             accuracy metrics (SoH · RUL · coefficient recovery)
+#   GET /api/eval             synthetic accuracy metrics (SoH · RUL · coefficient recovery)
+#   GET /api/validation       real-data validation on the NASA battery aging dataset
 ```
 
 Set `ANTHROPIC_API_KEY` in `backend/.env` to enable live Claude health briefs
 (`claude-opus-4-8` by default; set `BRIEFING_MODEL=claude-haiku-4-5` to cut cost).
 
+## Data & attribution
+
+Real validation data is the **NASA Prognostics Center of Excellence "Battery
+Aging" dataset** (cells B0005/B0006/B0007/B0018; B. Saha & K. Goebel, NASA Ames
+Prognostics Data Repository — public domain US Government work). The repo ships a
+compact per-cycle discharge-capacity extract (`backend/app/data/nasa_capacity.csv`).
+The operational fleet data is synthetic, generated by the degradation model.
+
 ## Status
 
-W1 vertical slice + W2 model depth complete & verified — see [STATUS.md](STATUS.md).
+W1–W3 complete & verified; W4 real-data validation in progress — see [STATUS.md](STATUS.md).

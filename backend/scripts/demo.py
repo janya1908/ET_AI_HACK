@@ -35,7 +35,7 @@ def main() -> None:
     print("=" * 72)
     detail = service.build_detail(worst["id"], generate_llm_brief=True)
     f = detail["fit"]
-    print(f"Fitted curve: loss = {f['a']:.5f}*sqrt(EFC) "
+    print(f"Fitted curve: loss = {f['a']:.5f}*sqrt(EFC) + {f['c']:.6f}*EFC "
           f"(n={f['n']}, in-sample RMSE {f['rmse'] * 100:.2f}%)")
     fb = detail["fade_breakdown"]
     print(f"Fade split: cycle {fb['cycle_loss'] * 100:.1f}% | "

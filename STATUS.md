@@ -63,10 +63,34 @@ headless with no API key.
   `current_state` contract; NASA / Severson adapters are a drop-in (documented, not
   yet wired — synthetic data is already physically grounded).
 
+## W3 — War-room dashboard ✅ complete & verified
+
+Next.js three-pane dashboard (`frontend/`), responsive so the trajectory chart is
+never crushed. Fleet health board (worst-first, color-coded bands) · asset detail
+(recharts SoH trajectory: observed history + dashed forward projection to the red
+80% knee, RUL/SoH/EFC tiles, dominant driver, pooled cycle/calendar attribution
+bar) · brief + predictive-maintenance queue. Typed client over `/fleet`,
+`/asset/{id}`, `/maintenance`. Verified in-browser (live data, selection updates
+chart+brief+attribution, no console errors); `next build` passes. Design built on
+the CellSentry Stitch-derived tokens (Stitch generation timed out without
+returning a screen).
+
+## W4 (in progress) — Real-data validation ✅
+
+Upgraded the estimator to a 2-mechanism model `loss = a·√EFC + c·EFC` (SEI √-fade +
+linear late-life wear-out). It generalises: synthetic `c ≈ 0` (pure √ as generated,
+SoH MAE 0.08pp / RUL MAPE 2.5% preserved), real NASA `c` activates for the knee.
+
+- **NASA adapter** (`app/data/nasa.py` + committed `nasa_capacity.csv`, 636 rows
+  extracted from the public NASA battery aging dataset) feeds real cells through
+  the identical estimator/RUL pipeline.
+- **Validation harness** (`app/eval/nasa_eval.py`): model adequacy (full-trajectory
+  in-sample RMSE **mean 1.8% / max 2.0% SoH**) + knee-onset forecast (**SoH MAE
+  3.4pp**, **RUL median ~21 cycles**). Endpoints `/api/validation`,
+  `/api/validation/cells`; script `scripts/run_validation.py`.
+
 ## Next
 
-- **W3** — Next.js fleet war-room dashboard (design in Stitch, mirror CellSentry):
-  health board + per-asset SoH/RUL trajectory chart + maintenance queue + brief panel.
-- **W4** — expand eval (early-warning lead time, per-chemistry breakdown),
-  architecture diagram, pitch deck, demo video. Optionally wire a real cycling
-  dataset through the data adapter.
+- Surface the NASA validation in the UI (a "validated on real data" panel/chart).
+- Architecture diagram, pitch deck, demo video.
+- Optional: richer telematics, second-life routing, carbon-per-route tracking.

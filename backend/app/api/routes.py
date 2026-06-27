@@ -3,7 +3,9 @@ from fastapi import APIRouter, HTTPException
 
 from ..agents.maintenance import generate_plan
 from ..config import get_settings
+from ..data import nasa
 from ..eval.harness import run_all
+from ..eval.nasa_eval import evaluate as nasa_evaluate
 from ..models.schema import AssetDetail, AssetSummary, FleetResponse
 from ..ops.schedule import build_schedule
 from ..soh import pooled, service
@@ -65,3 +67,21 @@ def evaluation() -> dict:
     """Degradation-prediction accuracy: SoH MAE/RMSE, RUL error, and pooled
     coefficient recovery vs the ground-truth trajectories."""
     return run_all()
+
+
+@router.get("/validation")
+def validation() -> dict:
+    """Real-data validation of the model against the NASA battery aging dataset:
+    model adequacy (in-sample fit) + knee-onset SoH/RUL forecast accuracy."""
+    return nasa_evaluate()
+
+
+@router.get("/validation/cells")
+def validation_cells() -> dict:
+    """Per-cell real NASA capacity-fade series (for charting the validation)."""
+    return {
+        "cells": [
+            {**nasa.summary(cid), "series": nasa.observed_series(cid)}
+            for cid in nasa.cell_ids()
+        ]
+    }
