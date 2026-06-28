@@ -471,6 +471,70 @@ table.queue tr:hover td {
   }
 }
 
+/* ---- Electrification view ---- */
+.elec {
+  max-width: 1180px;
+  margin: 0 auto;
+}
+.elec-grid {
+  display: grid;
+  grid-template-columns: 360px minmax(0, 1fr);
+  gap: 16px;
+  margin-top: 4px;
+}
+@media (max-width: 920px) {
+  .elec-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.elec-card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px;
+  margin-bottom: 10px;
+  cursor: pointer;
+  transition: border-color 0.15s;
+}
+.elec-card:hover {
+  border-color: var(--border-glow);
+}
+.ev-name {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text);
+}
+.subscores {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.subrow {
+  display: grid;
+  grid-template-columns: 110px minmax(0, 1fr) 34px;
+  align-items: center;
+  gap: 10px;
+}
+.sublabel {
+  font-size: 11px;
+  color: var(--text-dim);
+}
+.subbar {
+  height: 8px;
+  border-radius: 4px;
+  background: var(--panel-2);
+  overflow: hidden;
+}
+.subbar > span {
+  display: block;
+  height: 100%;
+}
+.subval {
+  font-size: 12px;
+  font-weight: 700;
+  text-align: right;
+}
+
 .loading,
 .error {
   padding: 40px;

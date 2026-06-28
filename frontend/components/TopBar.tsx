@@ -1,6 +1,6 @@
 import type { FleetResponse, MaintenanceResponse } from "@/lib/api";
 
-export type View = "fleet" | "validation";
+export type View = "fleet" | "electrification" | "validation";
 
 export default function TopBar({
   fleet,
@@ -39,6 +39,12 @@ export default function TopBar({
             onClick={() => onViewChange("fleet")}
           >
             Fleet
+          </button>
+          <button
+            className={view === "electrification" ? "active" : ""}
+            onClick={() => onViewChange("electrification")}
+          >
+            Electrify
           </button>
           <button
             className={view === "validation" ? "active" : ""}

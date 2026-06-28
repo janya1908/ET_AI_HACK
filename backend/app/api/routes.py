@@ -2,8 +2,10 @@
 from fastapi import APIRouter, HTTPException
 
 from ..agents.maintenance import generate_plan
+from ..agents.procurement import generate_brief
 from ..config import get_settings
 from ..data import nasa
+from ..electrification import readiness
 from ..eval.harness import run_all
 from ..eval.nasa_eval import evaluate as nasa_evaluate
 from ..models.schema import AssetDetail, AssetSummary, FleetResponse
@@ -60,6 +62,26 @@ def model() -> dict:
     """Fleet-pooled degradation coefficients (data-derived cycle vs calendar
     fade rates per chemistry)."""
     return {"pooled": pooled.get_pooled_model()}
+
+
+@router.get("/electrification")
+def electrification() -> dict:
+    """Fleet electrification readiness & procurement plan: every ICE/CNG candidate
+    mapped to its optimal India-market EV replacement, with a confidence-scored
+    transition readiness index, OEM/lead-time procurement recommendation, and a
+    phased rollout rolled up to fleet CapEx and annual fuel-cost saving."""
+    return readiness.build_fleet()
+
+
+@router.get("/electrification/{candidate_id}")
+def electrification_candidate(candidate_id: str, brief: bool = False) -> dict:
+    """Single candidate's full electrification assessment. Pass brief=true for an
+    LLM-written procurement recommendation."""
+    c = readiness.evaluate_candidate(candidate_id)
+    if c is None:
+        raise HTTPException(status_code=404, detail=f"unknown candidate '{candidate_id}'")
+    c["brief"] = generate_brief(c) if brief else ""
+    return c
 
 
 @router.get("/eval")

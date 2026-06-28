@@ -165,3 +165,92 @@ export function fetchValidation(): Promise<ValidationResponse> {
 export function fetchValidationCells(): Promise<ValidationCellsResponse> {
   return getJSON<ValidationCellsResponse>("/validation/cells");
 }
+
+// ---- Electrification readiness & procurement ----
+
+export type ElecAction = "Electrify now" | "Pilot deployment" | "Defer / monitor";
+
+export interface ElecSubscores {
+  range: number;
+  charging: number;
+  payload: number;
+  duty: number;
+  tco: number;
+}
+
+export interface RecommendedEv {
+  id: string;
+  model: string;
+  oem: string;
+  range_km: number;
+  payload_kg: number;
+  price_inr: number;
+  lead_weeks: number;
+  fast_charge: boolean;
+}
+
+export interface ElecEconomics {
+  ev_cost_per_km: number;
+  fuel_cost_per_km: number;
+  saving_per_km: number;
+  annual_saving_inr: number;
+  payback_years: number | null;
+}
+
+export interface ElecAlternative {
+  id: string;
+  model: string;
+  oem: string;
+  index: number;
+  price_inr: number;
+  lead_weeks: number;
+}
+
+export interface ElecCandidate {
+  id: string;
+  name: string;
+  region: string;
+  vehicle_class: string;
+  powertrain: string;
+  daily_km: number;
+  payload_kg: number;
+  dwell_hours: number;
+  returns_to_depot: boolean;
+  route_fixed: boolean;
+  readiness_index: number;
+  confidence: number;
+  action: ElecAction;
+  binding_constraint: string;
+  subscores: ElecSubscores;
+  recommended_ev: RecommendedEv;
+  economics: ElecEconomics;
+  alternatives: ElecAlternative[];
+  brief?: string;
+}
+
+export interface ElectrificationResponse {
+  candidates: ElecCandidate[];
+  meta: {
+    fleet_size: number;
+    electrify_now: number;
+    pilot: number;
+    defer: number;
+    avg_readiness: number;
+    phase1_capex_inr: number;
+    phase1_max_lead_weeks: number;
+    fleet_annual_saving_inr: number;
+  };
+}
+
+export function fetchElectrification(): Promise<ElectrificationResponse> {
+  return getJSON<ElectrificationResponse>("/electrification");
+}
+
+export function fetchElecCandidate(
+  id: string,
+  brief = false,
+): Promise<ElecCandidate> {
+  return getJSON<ElecCandidate>(
+    `/electrification/${id}${brief ? "?brief=true" : ""}`,
+  );
+}

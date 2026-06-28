@@ -14,6 +14,7 @@ import FleetBoard from "@/components/FleetBoard";
 import AssetDetailView from "@/components/AssetDetail";
 import MaintenancePanel from "@/components/MaintenancePanel";
 import ValidationView from "@/components/ValidationView";
+import ElectrificationView from "@/components/ElectrificationView";
 
 export default function Page() {
   const [fleet, setFleet] = useState<FleetResponse | null>(null);
@@ -57,12 +58,12 @@ export default function Page() {
     );
   }
 
-  if (view === "validation") {
+  if (view === "validation" || view === "electrification") {
     return (
       <div className="shell">
         <TopBar fleet={fleet} maintenance={maintenance} view={view} onViewChange={setView} />
         <div className="single-col">
-          <ValidationView />
+          {view === "validation" ? <ValidationView /> : <ElectrificationView />}
         </div>
       </div>
     );
